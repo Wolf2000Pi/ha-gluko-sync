@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+import os
 import time
 from datetime import timedelta
 from typing import Any
@@ -18,8 +19,12 @@ from .api import NightscoutAuthError, NightscoutConnectionError, nightscout_get
 from .const import (
     CONF_AUTH,
     CONF_HIGH,
+    CONF_LOG_ENABLED,
+    CONF_LOG_PATH,
     CONF_LOW,
     CONF_NOTIFY_ENTITY,
+    DEFAULT_LOG_PATH,
+    LOG_PACKAGE,
     CONF_URL,
     CONF_VERY_HIGH,
     CONF_VERY_LOW,
@@ -51,6 +56,14 @@ def _num(value: Any, digits: int | None = None) -> float | None:
     except (TypeError, ValueError):
         return None
     return round(result, digits) if digits is not None else result
+
+
+def _clean(value: Any) -> str | None:
+    """Text bereinigen: Zeilenumbrueche und Semikolons entfernen, leere Werte als None."""
+    if value is None:
+        return None
+    text = str(value).replace("\r", " ").replace("\n", " ").replace(";", ",").strip()
+    return None if text in ("", "None", "null") else text
 
 
 def _zone(value: float, very_low: float, low: float, high: float, very_high: float) -> str:
@@ -85,6 +98,23 @@ class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._unsub_notify = None
         self._stats: list[tuple[int, float]] = []
         self._stats_ts = 0.0
+        self._log_enabled = bool(entry.data.get(CONF_LOG_ENABLED, False))
+        self._log_path = self._resolve_log_path(entry.data.get(CONF_LOG_PATH) or DEFAULT_LOG_PATH)
+
+    def _resolve_log_path(self, path: str) -> str:
+        """Relative Pfade beziehen sich auf den HA-Konfigurationsordner."""
+        if os.path.isabs(path):
+            return path
+        return self.hass.config.path(path)
+
+    def _append_log(self, line: str) -> None:
+        """Haengt eine Zeile an die CSV-Datei an (laeuft im Executor)."""
+        try:
+            os.makedirs(os.path.dirname(self._log_path), exist_ok=True)
+            with open(self._log_path, "a", encoding="utf-8") as fh:
+                fh.write(line + "\n")
+        except OSError as err:
+            _LOGGER.warning("Dexcom-Log konnte nicht geschrieben werden (%s): %s", self._log_path, err)
 
     # ----- Persistenz & Benachrichtigungs-Listener -----
 
@@ -108,14 +138,30 @@ class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
 
     @callback
     def _handle_notify(self, event: Event) -> None:
-        """Erkennt den Dexcom-G7-Sensorstart aus der Android-Benachrichtigung."""
+        """Verarbeitet eine neue Benachrichtigung der Dexcom-G7-App."""
         new_state = event.data.get("new_state")
         if new_state is None or new_state.state in ("unknown", "unavailable"):
             return
-        title = str(new_state.attributes.get("android.title") or "").lower()
-        text = str(new_state.attributes.get("android.text") or "").lower()
-        combined = f"{title} {text}"
+        attrs = new_state.attributes
+        if attrs.get("package") != LOG_PACKAGE:
+            return
 
+        raw_title = _clean(attrs.get("android.title"))
+        raw_text = _clean(
+            attrs.get("android.bigText") or attrs.get("android.text") or attrs.get("android.subText")
+        )
+        if raw_title is None and raw_text is None:
+            return
+
+        if self._log_enabled:
+            notif_id = attrs.get("id") or "0"
+            line = (
+                f"{dt_util.now().strftime('%Y-%m-%d %H:%M:%S')};{LOG_PACKAGE}_{notif_id};"
+                f"{raw_title or 'Kein Titel'};{raw_text or 'Kein Text'}"
+            )
+            self.hass.async_add_executor_job(self._append_log, line)
+
+        combined = f"{raw_title or ''} {raw_text or ''}".lower()
         if not any(k in combined for k in WARMUP_KEYWORDS):
             return
 

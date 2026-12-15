@@ -12,12 +12,15 @@ from .api import NightscoutAuthError, NightscoutConnectionError, nightscout_get
 from .const import (
     CONF_AUTH,
     CONF_HIGH,
+    CONF_LOG_ENABLED,
+    CONF_LOG_PATH,
     CONF_LOW,
     CONF_NOTIFY_ENTITY,
     CONF_URL,
     CONF_VERY_HIGH,
     CONF_VERY_LOW,
     DEFAULT_HIGH,
+    DEFAULT_LOG_PATH,
     DEFAULT_LOW,
     DEFAULT_VERY_HIGH,
     DEFAULT_VERY_LOW,
@@ -63,6 +66,8 @@ class GlukoSyncConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Optional(CONF_NOTIFY_ENTITY): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain="sensor")
                 ),
+                vol.Optional(CONF_LOG_ENABLED, default=False): selector.BooleanSelector(),
+                vol.Optional(CONF_LOG_PATH, default=DEFAULT_LOG_PATH): str,
                 vol.Required(CONF_VERY_LOW, default=DEFAULT_VERY_LOW): vol.Coerce(int),
                 vol.Required(CONF_LOW, default=DEFAULT_LOW): vol.Coerce(int),
                 vol.Required(CONF_HIGH, default=DEFAULT_HIGH): vol.Coerce(int),

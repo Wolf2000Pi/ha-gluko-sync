@@ -10,6 +10,11 @@ CONF_VERY_LOW = "very_low"
 CONF_LOW = "low"
 CONF_HIGH = "high"
 CONF_VERY_HIGH = "very_high"
+CONF_LOG_ENABLED = "log_enabled"
+CONF_LOG_PATH = "log_path"
+
+DEFAULT_LOG_PATH = "www/dexcom_logs.csv"
+LOG_PACKAGE = "com.dexcom.g7"
 
 DEFAULT_VERY_LOW = 54
 DEFAULT_LOW = 70
