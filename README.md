@@ -15,7 +15,7 @@ Home-Assistant-Integration, die Glukosedaten aus einer Nightscout-Instanz liest 
 ## Installation über HACS
 
 1. HACS öffnen, dann **Integrationen > ⋮ > Benutzerdefinierte Repositories**.
-2. URL `https://github.com/Wolf2000/ha-gluko-sync` eintragen, Kategorie **Integration**.
+2. URL `https://github.com/Wolf2000Pi/ha-gluko-sync` eintragen, Kategorie **Integration**.
 3. ha-gluko-sync installieren und Home Assistant neu starten.
 
 Manuell: Ordner `custom_components/ha_gluko_sync` nach `config/custom_components/` kopieren.

@@ -4,8 +4,8 @@
   "codeowners": ["@Wolf2000"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/Wolf2000/ha-gluko-sync",
-  "issue_tracker": "https://github.com/Wolf2000/ha-gluko-sync/issues",
+  "documentation": "https://github.com/Wolf2000Pi/ha-gluko-sync",
+  "issue_tracker": "https://github.com/Wolf2000Pi/ha-gluko-sync/issues",
   "iot_class": "cloud_polling",
   "requirements": [],
   "version": "0.1.0"
