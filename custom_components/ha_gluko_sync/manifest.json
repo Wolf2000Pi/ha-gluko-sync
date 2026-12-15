@@ -1,0 +1,11 @@
+{
+  "domain": "ha_gluko_sync",
+  "name": "ha-gluko-sync",
+  "codeowners": [],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/",
+  "iot_class": "cloud_polling",
+  "requirements": [],
+  "version": "0.1.0"
+}

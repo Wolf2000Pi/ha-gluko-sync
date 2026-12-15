@@ -1,0 +1,268 @@
+"""Koordinator: holt Nightscout-Daten und berechnet alle Sensorwerte."""
+from __future__ import annotations
+
+import logging
+import time
+from datetime import timedelta
+from typing import Any
+
+from homeassistant.config_entries import ConfigEntry
+from homeassistant.core import Event, HomeAssistant, callback
+from homeassistant.helpers.aiohttp_client import async_get_clientsession
+from homeassistant.helpers.event import async_track_state_change_event
+from homeassistant.helpers.storage import Store
+from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
+from homeassistant.util import dt as dt_util
+
+from .api import NightscoutAuthError, NightscoutConnectionError, nightscout_get
+from .const import (
+    CONF_AUTH,
+    CONF_HIGH,
+    CONF_LOW,
+    CONF_NOTIFY_ENTITY,
+    CONF_URL,
+    CONF_VERY_HIGH,
+    CONF_VERY_LOW,
+    DEFAULT_HIGH,
+    DEFAULT_LOW,
+    DEFAULT_VERY_HIGH,
+    DEFAULT_VERY_LOW,
+    DOMAIN,
+    DUPLICATE_WINDOW_SECONDS,
+    GRACE_HOURS,
+    SCAN_INTERVAL_SECONDS,
+    SENSOR_DAYS,
+    STATS_INTERVAL_SECONDS,
+    STORE_VERSION,
+    WARMUP_DONE_KEYWORDS,
+    WARMUP_KEYWORDS,
+    WARMUP_MINUTES,
+)
+
+_LOGGER = logging.getLogger(__name__)
+
+DAY_MS = 86_400_000
+
+
+def _num(value: Any, digits: int | None = None) -> float | None:
+    """Wandelt einen Wert in float um, sonst None."""
+    try:
+        result = float(value)
+    except (TypeError, ValueError):
+        return None
+    return round(result, digits) if digits is not None else result
+
+
+def _zone(value: float, very_low: float, low: float, high: float, very_high: float) -> str:
+    if value < very_low:
+        return "very_low"
+    if value < low:
+        return "low"
+    if value <= high:
+        return "in_range"
+    if value <= very_high:
+        return "high"
+    return "very_high"
+
+
+class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
+    """Fragt Nightscout ab und berechnet die Sensorwerte."""
+
+    def __init__(self, hass: HomeAssistant, entry: ConfigEntry) -> None:
+        super().__init__(
+            hass,
+            _LOGGER,
+            config_entry=entry,
+            name=DOMAIN,
+            update_interval=timedelta(seconds=SCAN_INTERVAL_SECONDS),
+        )
+        self._entry = entry
+        self._session = async_get_clientsession(hass)
+        self._base = entry.data[CONF_URL].rstrip("/")
+        self._auth = entry.data.get(CONF_AUTH, "")
+        self._store = Store(hass, STORE_VERSION, f"{DOMAIN}.{entry.entry_id}")
+        self._notify_start: float | None = None
+        self._unsub_notify = None
+        self._stats: list[tuple[int, float]] = []
+        self._stats_ts = 0.0
+
+    # ----- Persistenz & Benachrichtigungs-Listener -----
+
+    async def async_load_store(self) -> None:
+        stored = await self._store.async_load() or {}
+        self._notify_start = stored.get("notify_start")
+
+    @callback
+    def async_start_notify_listener(self) -> None:
+        entity_id = self._entry.data.get(CONF_NOTIFY_ENTITY)
+        if entity_id:
+            self._unsub_notify = async_track_state_change_event(
+                self.hass, [entity_id], self._handle_notify
+            )
+
+    @callback
+    def async_stop_notify_listener(self) -> None:
+        if self._unsub_notify:
+            self._unsub_notify()
+            self._unsub_notify = None
+
+    @callback
+    def _handle_notify(self, event: Event) -> None:
+        """Erkennt den Dexcom-G7-Sensorstart aus der Android-Benachrichtigung."""
+        new_state = event.data.get("new_state")
+        if new_state is None or new_state.state in ("unknown", "unavailable"):
+            return
+        title = str(new_state.attributes.get("android.title") or "").lower()
+        text = str(new_state.attributes.get("android.text") or "").lower()
+        combined = f"{title} {text}"
+
+        if not any(k in combined for k in WARMUP_KEYWORDS):
+            return
+
+        now = time.time()
+        if any(k in combined for k in WARMUP_DONE_KEYWORDS):
+            # "Aufwaermphase abgeschlossen" kommt erst nach 30 Minuten
+            start = now - WARMUP_MINUTES * 60
+        else:
+            start = now
+
+        if self._notify_start and start - self._notify_start < DUPLICATE_WINDOW_SECONDS:
+            return
+
+        self._notify_start = start
+        self.hass.async_create_task(self._store.async_save({"notify_start": start}))
+        self.hass.async_create_task(self.async_request_refresh())
+
+    # ----- Datenabruf -----
+
+    async def _fetch_stats(self, now: float) -> list[tuple[int, float]]:
+        since_ms = int((now - 90 * 86400) * 1000)
+        entries = await nightscout_get(
+            self._session,
+            self._base,
+            self._auth,
+            "/api/v1/entries/sgv.json",
+            {"find[date][$gte]": since_ms, "count": 30000},
+        )
+        return [
+            (int(e["date"]), float(e["sgv"]))
+            for e in entries
+            if "date" in e and e.get("sgv") is not None
+        ]
+
+    async def _async_update_data(self) -> dict[str, Any]:
+        now = time.time()
+        try:
+            sgv = await nightscout_get(
+                self._session, self._base, self._auth,
+                "/api/v1/entries/sgv.json", {"count": 2},
+            )
+            devs = await nightscout_get(
+                self._session, self._base, self._auth,
+                "/api/v1/devicestatus.json", {"count": 1},
+            )
+            treats = await nightscout_get(
+                self._session, self._base, self._auth,
+                "/api/v1/treatments.json",
+                {"find[eventType][$regex]": "^Sensor", "count": 1},
+            )
+            if now - self._stats_ts > STATS_INTERVAL_SECONDS:
+                self._stats = await self._fetch_stats(now)
+                self._stats_ts = now
+        except NightscoutAuthError as err:
+            raise UpdateFailed(f"Nightscout lehnt Zugangsdaten ab: {err}") from err
+        except NightscoutConnectionError as err:
+            raise UpdateFailed(f"Nightscout nicht erreichbar: {err}") from err
+
+        return self._build_data(sgv, devs, treats, now)
+
+    # ----- Berechnung -----
+
+    def _build_data(
+        self,
+        sgv: list[dict[str, Any]],
+        devs: list[dict[str, Any]],
+        treats: list[dict[str, Any]],
+        now: float,
+    ) -> dict[str, Any]:
+        cfg = self._entry.data
+        very_low = cfg.get(CONF_VERY_LOW, DEFAULT_VERY_LOW)
+        low = cfg.get(CONF_LOW, DEFAULT_LOW)
+        high = cfg.get(CONF_HIGH, DEFAULT_HIGH)
+        very_high = cfg.get(CONF_VERY_HIGH, DEFAULT_VERY_HIGH)
+        now_ms = now * 1000
+        data: dict[str, Any] = {
+            "thr_very_low": very_low,
+            "thr_low": low,
+            "thr_high": high,
+            "thr_very_high": very_high,
+        }
+
+        # Aktueller Wert, Trend, Alter, Delta, Zone
+        if sgv:
+            latest = sgv[0]
+            value = _num(latest.get("sgv"))
+            data["sgv"] = value
+            data["direction"] = latest.get("direction")
+            date_ms = latest.get("date")
+            if date_ms:
+                data["last_measurement"] = dt_util.utc_from_timestamp(date_ms / 1000)
+                data["age_min"] = round(max(0.0, (now_ms - date_ms) / 60000), 1)
+            if value is not None:
+                data["zone"] = _zone(value, very_low, low, high, very_high)
+                if len(sgv) > 1:
+                    previous = _num(sgv[1].get("sgv"))
+                    if previous is not None:
+                        data["delta"] = value - previous
+
+        # Statistik (Mittelwerte, GMI, Zeit im Zielbereich)
+        if self._stats:
+            def avg(days: int) -> float | None:
+                vals = [v for ts, v in self._stats if ts >= now_ms - days * DAY_MS]
+                return round(sum(vals) / len(vals), 1) if vals else None
+
+            data["avg_30"] = avg(30)
+            data["avg_60"] = avg(60)
+            data["avg_90"] = avg(90)
+
+            mean_14 = avg(14)
+            if mean_14 is not None:
+                # GMI-Formel (Bergenstal 2018), Mittelwert der letzten 14 Tage
+                data["gmi"] = round(3.31 + 0.02392 * mean_14, 2)
+
+            start_today_ms = dt_util.start_of_local_day().timestamp() * 1000
+            today = [v for ts, v in self._stats if ts >= start_today_ms]
+            if today:
+                in_range = sum(1 for v in today if low <= v <= high)
+                data["tir_today"] = round(in_range / len(today) * 100, 1)
+
+        # Loop: IOB, COB, Vorhersage, Akku
+        if devs:
+            dev = devs[0]
+            loop = dev.get("loop") or {}
+            data["iob"] = _num((loop.get("iob") or {}).get("iob"), 2)
+            data["cob"] = _num((loop.get("cob") or {}).get("cob"), 1)
+            predicted = loop.get("predicted") or {}
+            values = predicted.get("values") or []
+            # Loop liefert 5-Minuten-Schritte ab startDate: Index 3 = +15, 6 = +30 min
+            data["pred_15"] = _num(values[3]) if len(values) > 3 else None
+            data["pred_30"] = _num(values[6]) if len(values) > 6 else None
+            data["battery"] = _num(dev.get("uploaderBattery"))
+
+        # Sensor: neueste Quelle aus Nightscout-Treatment oder Benachrichtigung
+        ns_start = None
+        if treats and treats[0].get("created_at"):
+            ns_start = dt_util.parse_datetime(treats[0]["created_at"])
+        notify_start = (
+            dt_util.utc_from_timestamp(self._notify_start) if self._notify_start else None
+        )
+        candidates = [c for c in (ns_start, notify_start) if c is not None]
+        if candidates:
+            start = dt_util.as_utc(max(candidates))
+            end = start + timedelta(days=SENSOR_DAYS)
+            data["sensor_start"] = start
+            data["sensor_end"] = end
+            data["sensor_grace_end"] = end + timedelta(hours=GRACE_HOURS)
+            data["sensor_day"] = (dt_util.utcnow() - start).days + 1
+
+        return data
