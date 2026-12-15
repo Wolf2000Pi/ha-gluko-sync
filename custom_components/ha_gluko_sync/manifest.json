@@ -1,10 +1,11 @@
 {
   "domain": "ha_gluko_sync",
   "name": "ha-gluko-sync",
-  "codeowners": [],
+  "codeowners": ["@Wolf2000"],
   "config_flow": true,
   "dependencies": [],
-  "documentation": "https://github.com/",
+  "documentation": "https://github.com/Wolf2000/ha-gluko-sync",
+  "issue_tracker": "https://github.com/Wolf2000/ha-gluko-sync/issues",
   "iot_class": "cloud_polling",
   "requirements": [],
   "version": "0.1.0"

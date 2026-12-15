@@ -1,0 +1,27 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "ha-gluko-sync einrichten",
+        "description": "Nightscout-URL und optional API-Secret bzw. Subject-Token. Die Grenzwerte in mg/dL.",
+        "data": {
+          "url": "Nightscout-URL (z. B. http://192.168.178.110:1337)",
+          "auth": "API-Secret oder Subject-Token",
+          "notify_entity": "Benachrichtigungssensor (Letzte Benachrichtigung)",
+          "very_low": "Grenze sehr niedrig",
+          "low": "Grenze niedrig",
+          "high": "Grenze hoch",
+          "very_high": "Grenze sehr hoch"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nightscout nicht erreichbar",
+      "invalid_auth": "Zugangsdaten abgelehnt",
+      "invalid_thresholds": "Grenzwerte müssen aufsteigend sein: sehr niedrig < niedrig < hoch < sehr hoch"
+    },
+    "abort": {
+      "already_configured": "Diese Nightscout-URL ist bereits eingerichtet"
+    }
+  }
+}
