@@ -14,9 +14,9 @@ Home-Assistant-Integration, die Glukosedaten aus einer Nightscout-Instanz liest 
 
 ## Voraussetzung
 # Nightscout-LXC mit MQTT
-'''
+```
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/nightscout.sh)"
-'''
+```
 
 ## Installation über HACS
 
