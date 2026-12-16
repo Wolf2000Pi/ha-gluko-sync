@@ -12,6 +12,12 @@ Home-Assistant-Integration, die Glukosedaten aus einer Nightscout-Instanz liest 
 - Sensorstart, 12-stündige Karenzzeit, Sensorende, Sensortag
 - Grenzwerte als Diagnose-Entitäten
 
+## Voraussetzung
+# Nightscout-LXC mit MQTT
+'''
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/nightscout.sh)"
+'''
+
 ## Installation über HACS
 
 1. HACS öffnen, dann **Integrationen > ⋮ > Benutzerdefinierte Repositories**.
