@@ -15,7 +15,13 @@ param(
 $ErrorActionPreference = "Stop"
 
 if (-not $env:GITHUB_TOKEN) {
-    throw "GITHUB_TOKEN ist nicht gesetzt."
+    # Fallback: verdeckte Eingabe, Wert nur fuer diese Sitzung
+    $sec = Read-Host "GitHub-Token (Eingabe bleibt verborgen)" -AsSecureString
+    $env:GITHUB_TOKEN = [System.Runtime.InteropServices.Marshal]::PtrToStringAuto(
+        [System.Runtime.InteropServices.Marshal]::SecureStringToBSTR($sec))
+    if (-not $env:GITHUB_TOKEN) {
+        throw "Kein Token eingegeben."
+    }
 }
 
 $headers = @{
