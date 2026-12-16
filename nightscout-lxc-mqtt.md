@@ -1,19 +1,65 @@
 ## Nightscout-LXC mit MQTT
-```
+
+### 1. LXC-Container auf Proxmox erstellen
+```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/nightscout.sh)"
 ```
+
+### 2. Abhängigkeiten im LXC installieren
+```bash
 apt update && apt install -y python3-requests python3-paho-mqtt
 ```
-nano /opt/ns_to_mqtt.py
+
+### 3. Nightscout-Konfiguration anpassen
+Bearbeite die Konfigurationsdatei mit `nano /opt/nightscout/my.env`:
+
+```ini
+MONGO_CONNECTION=mongodb://127.0.0.1:27017/nightscout
+BASE_URL=http://localhost:1337
+API_SECRET=                    # Auslesen mit: cat /root/nightscout.creds
+DISPLAY_UNITS=mg/dl
+ENABLE=careportal basal dbsize rawbg iob cob bwp cage sage iage connect
+
+# Erinnerungen für Sensorwechsel aktivieren:
+SAGE_ENABLE_ALERTS=true
+SAGE_INFO=216
+SAGE_WARN=240
+SAGE_URGENT=250
+
+INSECURE_USE_HTTP=true
+CONNECT_SOURCE=dexcomshare
+CONNECT_SHARE_ACCOUNT_NAME=von Dexcom
+CONNECT_SHARE_PASSWORD=von Dexcom
+CONNECT_SHARE_REGION=ous
+TZ=Europe/Vienna
+TIME_FORMAT=24
+LANGUAGE=de
 ```
+
+### 4. Access Token in Nightscout erstellen
+- Öffne dein Nightscout-Webinterface und gehe oben rechts ins Menü auf **Admin Tools**.
+- Klicke unter **Subjects** auf **Add New Subject**.
+- Vergib einen Namen (z. B. `mqtt-reader`) und wähle die Rolle `readable`.
+- Speichere und kopiere den generierten Access Token (z. B. `mqtt-reader-1234567890abcdef`).
+
+### 5. MQTT-Bridge-Skript anlegen
+Erstelle das Skript unter `nano /opt/ns_to_mqtt.py`:
+
+```python
+import time
+import json
+import requests
+import paho.mqtt.client as mqtt
+
 # --- KONFIGURATION ---
-NS_URL = "http://192.168.0.1:1337" # IP von Nightscout-LXC
-NS_TOKEN = "mqttreader-9efb543599bce1de"  # Aus Nightscout Admin Tools
-MQTT_BROKER = "xxxxxxxxxxxxxx"     # IP deines Home Assistant / MQTT Brokers
+NS_URL = "http://192.168.0.1:1337"          # IP des Nightscout-LXC
+NS_TOKEN = "mqtt-reader-9efb543599bce1de"   # Aus Nightscout Admin Tools
+MQTT_BROKER = "xxxxxxxxxxxxxx"              # IP des Home Assistant / MQTT Brokers
 MQTT_PORT = 1883
 MQTT_USER = "xxxxxx"
 MQTT_PASS = "xxxxx"
-INTERVAL = 60                     # Abfrage alle 60 Sekunden
+INTERVAL = 60                               # Abfrage alle 60 Sekunden
+SENSOR_MAX_HOURS = 240                      # Maximale Sensorlaufzeit in Stunden (10 Tage = 240h)
 # ---------------------
 
 client = mqtt.Client()
@@ -115,7 +161,28 @@ while True:
     except Exception as e:
         print(f"Fehler: {e}")
     time.sleep(INTERVAL)
+```
 
+### 6. Systemd-Service einrichten
+1. Service-Datei anlegen mit `nano /etc/systemd/system/ns-mqtt.service`:
+```ini
+[Unit]
+Description=Nightscout to Home Assistant MQTT Bridge
+After=network.target
 
+[Service]
+ExecStart=/usr/bin/python3 /opt/ns_to_mqtt.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+```
+
+2. Dienst aktivieren und starten:
+```bash
+systemctl daemon-reload
+systemctl enable --now ns-mqtt.service
+```
 
 
