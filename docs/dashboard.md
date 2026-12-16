@@ -16,7 +16,7 @@ Die Entity-IDs ergeben sich aus dem Namen. Sie stehen in den Beispielen unten. P
 | Glukose | `sensor.ha_gluko_sync_glukose` |
 | Glukose Trend | `sensor.ha_gluko_sync_glukose_trend` |
 | Zone | `sensor.ha_gluko_sync_zone` |
-| Letzte Messung vor | `sensor.ha_gluko_sync_letzte_messung_vor` |
+| Letzte Messung | `sensor.ha_gluko_sync_letzte_messung` |
 | Zeit im Zielbereich heute | `sensor.ha_gluko_sync_zeit_im_zielbereich_heute` |
 | Relative GMI | `sensor.ha_gluko_sync_relative_gmi` |
 | Zucker 30 Tage | `sensor.ha_gluko_sync_zucker_30_tage` |
@@ -100,7 +100,7 @@ Hinweis: In deiner ursprünglichen Karte stand `~70` und `~250`. Das `~` bedeute
 type: entities
 title: Dexcom G7 Sensor
 entities:
-  - entity: sensor.ha_gluko_sync_letzte_messung_vor
+  - entity: sensor.ha_gluko_sync_letzte_messung
     name: Letzte Messung vor
   - entity: sensor.ha_gluko_sync_sensor_start
     name: Sensor Start
@@ -201,7 +201,7 @@ cards:
     upper_bound: 250
   - type: entities
     entities:
-      - entity: sensor.ha_gluko_sync_letzte_messung_vor
+      - entity: sensor.ha_gluko_sync_letzte_messung
         name: Letzte Messung vor
       - entity: sensor.ha_gluko_sync_sensor_start
         name: Sensor Start
