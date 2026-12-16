@@ -14,7 +14,7 @@ Home-Assistant-Integration, die Glukosedaten aus einer Nightscout-Instanz liest 
 
 ## Voraussetzung
 ## Nightscout-LXC mit MQTT 
-[Anleitung](./nightscout-LXC_mit_mqtt.md)
+[Anleitung](./nightscout-lxc-mqtt.md)
 
 
 
