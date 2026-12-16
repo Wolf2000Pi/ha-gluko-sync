@@ -2,6 +2,8 @@
 ```
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/nightscout.sh)"
 ```
+apt update && apt install -y python3-requests python3-paho-mqtt
+```
 nano /opt/ns_to_mqtt.py
 ```
 # --- KONFIGURATION ---
@@ -115,7 +117,5 @@ while True:
     time.sleep(INTERVAL)
 
 
-```
-apt update && apt install -y python3-requests python3-paho-mqtt
-```
+
 
