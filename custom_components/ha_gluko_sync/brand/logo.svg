@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 300" width="900" height="300">
+  <g transform="translate(20, 22) scale(0.5)">
+    <circle cx="256" cy="256" r="230" fill="none" stroke="#007A78" stroke-width="18"/>
+    <circle cx="256" cy="256" r="204" fill="none" stroke="#00D2D3" stroke-width="12"/>
+    <circle cx="256" cy="256" r="182" fill="none" stroke="#007A78" stroke-width="10"/>
+    <path d="M 155 215 A 110 110 0 0 1 350 195" fill="none" stroke="#00D2D3" stroke-width="20" stroke-linecap="round"/>
+    <polygon points="365,212 325,205 352,172" fill="#00D2D3"/>
+    <path d="M 357 297 A 110 110 0 0 1 162 317" fill="none" stroke="#00D2D3" stroke-width="20" stroke-linecap="round"/>
+    <polygon points="147,300 187,307 160,340" fill="#00D2D3"/>
+    <path d="M 150 265 Q 175 265 190 250 T 230 220 T 275 290 T 320 255 Q 340 245 362 250" fill="none" stroke="#007A78" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="195" cy="245" r="15" fill="#FFFFFF" stroke="#00D2D3" stroke-width="9"/>
+    <circle cx="315" cy="258" r="15" fill="#FFFFFF" stroke="#00D2D3" stroke-width="9"/>
+  </g>
+  <text x="300" y="178" font-family="DejaVu Sans, Arial, sans-serif" font-size="84" font-weight="bold">
+    <tspan fill="#007A78">Gluko</tspan>
+    <tspan fill="#00D2D3"> Sync</tspan>
+  </text>
+</svg>
