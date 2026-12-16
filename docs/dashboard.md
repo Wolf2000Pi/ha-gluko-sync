@@ -141,9 +141,65 @@ Als eine Karte im Dashboard (Bearbeiten > Karte hinzufügen > Manuell):
 type: vertical-stack
 cards:
   - type: custom:mini-graph-card
-    # ... Inhalt aus Karte 1 hier einfügen
+    animate: true
+    entities:
+      - entity: sensor.ha_gluko_sync_glukose
+        name: Dexcom G7 Wolfgang
+      - entity: sensor.ha_gluko_sync_glukose_trend
+        show_graph: false
+        show_state: true
+    state_map:
+      - value: Stark steigend
+        label: ⇈
+      - value: Steigend
+        label: ↑
+      - value: Leicht steigend
+        label: ⬈
+      - value: Gleichbleibend
+        label: →
+      - value: Leicht fallend
+        label: ⬊
+      - value: Fallend
+        label: ↓
+      - value: Stark fallend
+        label: ⇊
+      - value: Kein Trend
+        label: '-'
+      - value: Nicht berechenbar
+        label: '?'
+      - value: Änderung zu schnell
+        label: '!'
+    smoothing: true
+    hours_to_show: 24
+    line_width: 3
+    points_per_hour: 12
+    hour24: true
+    show:
+      graph: line
+      labels: false
+      state: true
+      name: true
+      icon: false
+      extrema: true
+      average: true
+      fill: false
+    color_thresholds:
+      - color: '#8B0000'
+        value: 0
+      - color: '#FF0000'
+        value: 54
+      - color: '#0DA035'
+        value: 72
+      - color: '#E0B400'
+        value: 180
+      - color: '#FF0000'
+        value: 250
+    color_thresholds_transition: hard
+    decimals: 0
+    icon: mdi:diabetes
+    lower_bound: 70
+    upper_bound: 250
   - type: entities
-    title: Dexcom G7 Sensor
     entities:
       - entity: sensor.ha_gluko_sync_letzte_messung_vor
         name: Letzte Messung vor
@@ -169,6 +225,7 @@ cards:
         name: 60 Tage
       - entity: sensor.ha_gluko_sync_zucker_90_tage
         name: 90 Tage
+
 ```
 
 ## Hinweise
