@@ -1,29 +1,30 @@
-{
-  "config": {
-    "step": {
-      "user": {
-        "title": "Set up ha-gluko-sync",
-        "description": "Nightscout URL and optional API secret or subject token. Thresholds are in mg/dL.",
-        "data": {
-          "url": "Nightscout URL (e.g. http://192.168.178.110:1337)",
-          "auth": "API secret or subject token",
-          "notify_entity": "Notification sensor (Last Notification)",
-          "log_enabled": "Log Dexcom notifications to CSV",
-          "log_path": "CSV file (relative to config/, e.g. www/dexcom_logs.csv)",
-          "very_low": "Very low threshold",
-          "low": "Low threshold",
-          "high": "High threshold",
-          "very_high": "Very high threshold"
-        }
-      }
-    },
-    "error": {
-      "cannot_connect": "Cannot reach Nightscout",
-      "invalid_auth": "Credentials rejected",
-      "invalid_thresholds": "Thresholds must be ascending: very low < low < high < very high"
-    },
-    "abort": {
-      "already_configured": "This Nightscout URL is already configured"
-    }
-  }
+﻿{
+    "config":  {
+                   "step":  {
+                                "user":  {
+                                             "title":  "Set up ha-gluko-sync",
+                                             "description":  "Nightscout URL and optional API secret or subject token. Thresholds are in mg/dL.",
+                                             "data":  {
+                                                          "url":  "Nightscout URL (e.g. http://192.168.178.110:1337)",
+                                                          "auth":  "API secret or subject token",
+                                                          "notify_entity":  "Notification sensor (Last Notification)",
+                                                          "log_enabled":  "Log Dexcom notifications to CSV",
+                                                          "log_path":  "CSV file (relative to config/, e.g. www/dexcom_logs.csv)",
+                                                          "very_low":  "Very low threshold",
+                                                          "low":  "Low threshold",
+                                                          "high":  "High threshold",
+                                                          "very_high":  "Very high threshold",
+                                                          "sensors":  "Additional Loop sensors"
+                                                      }
+                                         }
+                            },
+                   "error":  {
+                                 "cannot_connect":  "Cannot reach Nightscout",
+                                 "invalid_auth":  "Credentials rejected",
+                                 "invalid_thresholds":  "Thresholds must be ascending: very low \u003c low \u003c high \u003c very high"
+                             },
+                   "abort":  {
+                                 "already_configured":  "This Nightscout URL is already configured"
+                             }
+               }
 }

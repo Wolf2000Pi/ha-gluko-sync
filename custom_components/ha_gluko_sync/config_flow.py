@@ -16,6 +16,7 @@ from .const import (
     CONF_LOG_PATH,
     CONF_LOW,
     CONF_NOTIFY_ENTITY,
+    CONF_SENSORS,
     CONF_URL,
     CONF_VERY_HIGH,
     CONF_VERY_LOW,
@@ -25,6 +26,7 @@ from .const import (
     DEFAULT_VERY_HIGH,
     DEFAULT_VERY_LOW,
     DOMAIN,
+    OPTIONAL_LOOP_SENSORS,
 )
 
 
@@ -65,6 +67,17 @@ class GlukoSyncConfigFlow(ConfigFlow, domain=DOMAIN):
                 vol.Optional(CONF_AUTH, default=""): str,
                 vol.Optional(CONF_NOTIFY_ENTITY): selector.EntitySelector(
                     selector.EntitySelectorConfig(domain="sensor")
+                ),
+                vol.Optional(CONF_SENSORS, default=OPTIONAL_LOOP_SENSORS): selector.SelectSelector(
+                    selector.SelectSelectorConfig(
+                        options=[
+                            selector.SelectOptionDict(value="iob", label="Insulin an Bord (IOB)"),
+                            selector.SelectOptionDict(value="cob", label="Kohlenhydrate an Bord (COB)"),
+                            selector.SelectOptionDict(value="battery", label="Uploader-Akku"),
+                        ],
+                        multiple=True,
+                        mode=selector.SelectSelectorMode.LIST,
+                    )
                 ),
                 vol.Optional(CONF_LOG_ENABLED, default=False): selector.BooleanSelector(),
                 vol.Optional(CONF_LOG_PATH, default=DEFAULT_LOG_PATH): str,

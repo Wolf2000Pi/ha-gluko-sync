@@ -12,6 +12,10 @@ CONF_HIGH = "high"
 CONF_VERY_HIGH = "very_high"
 CONF_LOG_ENABLED = "log_enabled"
 CONF_LOG_PATH = "log_path"
+CONF_SENSORS = "sensors"
+
+# Optionale Loop-Sensoren, beim Einrichten abwaehlbar
+OPTIONAL_LOOP_SENSORS = ["iob", "cob", "battery"]
 
 DEFAULT_LOG_PATH = "www/dexcom_logs.csv"
 LOG_PACKAGE = "com.dexcom.g7"

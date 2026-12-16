@@ -308,8 +308,6 @@ class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             date_ms = latest.get("date")
             if date_ms:
                 data["last_measurement"] = dt_util.utc_from_timestamp(date_ms / 1000)
-                age_sec = max(0, int((now_ms - date_ms) / 1000))
-                data["age_text"] = f"{age_sec // 60} min {age_sec % 60:02d} s"
             if value is not None:
                 data["zone"] = ZONE_DE.get(_zone(value, very_low, low, high, very_high))
                 if len(sgv) > 1:
@@ -338,17 +336,12 @@ class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 in_range = sum(1 for v in today if low <= v <= high)
                 data["tir_today"] = round(in_range / len(today) * 100, 1)
 
-        # Loop: IOB, COB, Vorhersage, Akku
+        # Loop: IOB, COB, Akku
         if devs:
             dev = devs[0]
             loop = dev.get("loop") or {}
             data["iob"] = _num((loop.get("iob") or {}).get("iob"), 2)
             data["cob"] = _num((loop.get("cob") or {}).get("cob"), 1)
-            predicted = loop.get("predicted") or {}
-            values = predicted.get("values") or []
-            # Loop liefert 5-Minuten-Schritte ab startDate: Index 3 = +15, 6 = +30 min
-            data["pred_15"] = _num(values[3]) if len(values) > 3 else None
-            data["pred_30"] = _num(values[6]) if len(values) > 6 else None
             data["battery"] = _num(dev.get("uploaderBattery"))
 
         # Sensor: neueste Quelle aus Nightscout-Treatment, Benachrichtigung oder CSV-Log
@@ -369,11 +362,6 @@ class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             end = start + timedelta(days=SENSOR_DAYS)
             data["sensor_start"] = start
             data["sensor_end"] = end
-            grace_end = end + timedelta(hours=GRACE_HOURS)
-            data["sensor_grace_end"] = grace_end
-            remaining = int((grace_end - dt_util.utcnow()).total_seconds())
-            data["grace_countdown"] = (
-                f"{max(0, remaining) // 3600} h {max(0, remaining) % 3600 // 60:02d} min"
-            )
+            data["sensor_grace_end"] = end + timedelta(hours=GRACE_HOURS)
 
         return data
