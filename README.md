@@ -13,7 +13,8 @@ Home-Assistant-Integration, die Glukosedaten aus einer Nightscout-Instanz liest 
 - Grenzwerte als Diagnose-Entitäten
 
 ## Voraussetzung
-## Nightscout-LXC mit MQTT [Anleitung](./nightscout-LXC mit mqtt.md)
+## Nightscout-LXC mit MQTT 
+[Anleitung](./nightscout-LXC mit mqtt.md)
 
 ## Installation über HACS
 
