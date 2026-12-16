@@ -29,14 +29,27 @@ $headers = @{
     Accept        = "application/vnd.github+json"
 }
 
+function Get-HttpStatus($err) {
+    if ($err.Exception.Response) { return [int]$err.Exception.Response.StatusCode }
+    return 0
+}
+
 # Tag muss auf dem Remote existieren, sonst legt GitHub ihn am Default-Branch an.
-$ref = $null
 try {
     $ref = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/git/refs/tags/$Tag" -Headers $headers
 } catch {
-    throw "Tag '$Tag' existiert nicht auf $Repo. Erst pushen: git push origin $Tag"
+    $status = Get-HttpStatus $_
+    if ($status -eq 401) { throw "Token ungueltig oder abgelaufen (HTTP 401)." }
+    if ($status -eq 404) { throw "Tag '$Tag' oder Repo '$Repo' nicht gefunden bzw. Token ohne Zugriff (HTTP 404)." }
+    throw "Tag-Abfrage fehlgeschlagen (HTTP $status): $($_.Exception.Message)"
 }
+
+# Annotierte Tags zeigen auf ein Tag-Objekt; das Release braucht den Commit dahinter.
 $sha = $ref.object.sha
+if ($ref.object.type -eq "tag") {
+    $tagObj = Invoke-RestMethod -Uri "https://api.github.com/repos/$Repo/git/tags/$sha" -Headers $headers
+    $sha = $tagObj.object.sha
+}
 
 if (-not $Body) {
     $Body = "ha-gluko-sync $Tag"
