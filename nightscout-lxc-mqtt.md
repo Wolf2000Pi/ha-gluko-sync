@@ -184,5 +184,11 @@ WantedBy=multi-user.target
 systemctl daemon-reload
 systemctl enable --now ns-mqtt.service
 ```
+• Öffne dein Nightscout-Webinterface und gehe oben rechts ins Menü auf Admin Tools.
 
+• Klicke unter Subjects auf Add New Subject.
+
+• Vergib einen Namen (z. B. mqtt-reader) und wähle die Rolle readable.
+
+• Speichere und kopiere den generierten Access Token (sieht z. B. so aus: mqtt-reader-1234567890abcdef).
 
