@@ -15,6 +15,29 @@ CONF_LOG_PATH = "log_path"
 
 DEFAULT_LOG_PATH = "www/dexcom_logs.csv"
 LOG_PACKAGE = "com.dexcom.g7"
+# Meldungen, die nicht in die CSV geschrieben werden (spart Speicher)
+LOG_SKIP_TITLES = ("dexcom app läuft",)
+
+ZONE_DE = {
+    "very_low": "Sehr niedrig",
+    "low": "Niedrig",
+    "in_range": "Im Zielbereich",
+    "high": "Hoch",
+    "very_high": "Sehr hoch",
+}
+
+TREND_DE = {
+    "DoubleUp": "Stark steigend",
+    "SingleUp": "Steigend",
+    "FortyFiveUp": "Leicht steigend",
+    "Flat": "Gleichbleibend",
+    "FortyFiveDown": "Leicht fallend",
+    "SingleDown": "Fallend",
+    "DoubleDown": "Stark fallend",
+    "NONE": "Kein Trend",
+    "NOT COMPUTABLE": "Nicht berechenbar",
+    "RATE OUT OF RANGE": "Änderung zu schnell",
+}
 
 DEFAULT_VERY_LOW = 54
 DEFAULT_LOW = 70

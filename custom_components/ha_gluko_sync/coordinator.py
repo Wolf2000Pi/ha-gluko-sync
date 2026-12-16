@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 import os
 import time
-from datetime import timedelta
+from datetime import datetime, timedelta
 from typing import Any
 
 from homeassistant.config_entries import ConfigEntry
@@ -25,6 +25,9 @@ from .const import (
     CONF_NOTIFY_ENTITY,
     DEFAULT_LOG_PATH,
     LOG_PACKAGE,
+    LOG_SKIP_TITLES,
+    TREND_DE,
+    ZONE_DE,
     CONF_URL,
     CONF_VERY_HIGH,
     CONF_VERY_LOW,
@@ -98,6 +101,8 @@ class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._unsub_notify = None
         self._stats: list[tuple[int, float]] = []
         self._stats_ts = 0.0
+        self._stats_loading = False
+        self._log_sensor_start: float | None = None
         self._log_enabled = bool(entry.data.get(CONF_LOG_ENABLED, False))
         self._log_path = self._resolve_log_path(entry.data.get(CONF_LOG_PATH) or DEFAULT_LOG_PATH)
 
@@ -153,6 +158,10 @@ class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if raw_title is None and raw_text is None:
             return
 
+        # Unwichtige Meldungen weder loggen noch auswerten
+        if (raw_title or "").lower() in LOG_SKIP_TITLES:
+            return
+
         if self._log_enabled:
             notif_id = attrs.get("id") or "0"
             line = (
@@ -165,19 +174,47 @@ class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         if not any(k in combined for k in WARMUP_KEYWORDS):
             return
 
+        # Sensorstart = Zeitpunkt der Meldung "Aufwaermphase abgeschlossen" minus 30 Minuten
         now = time.time()
         if any(k in combined for k in WARMUP_DONE_KEYWORDS):
-            # "Aufwaermphase abgeschlossen" kommt erst nach 30 Minuten
             start = now - WARMUP_MINUTES * 60
         else:
             start = now
 
-        if self._notify_start and start - self._notify_start < DUPLICATE_WINDOW_SECONDS:
+        if self._notify_start and abs(start - self._notify_start) < DUPLICATE_WINDOW_SECONDS:
             return
 
         self._notify_start = start
         self.hass.async_create_task(self._store.async_save({"notify_start": start}))
         self.hass.async_create_task(self.async_request_refresh())
+
+    # ----- CSV-Log lesen -----
+
+    def _read_sensor_start_from_log(self) -> float | None:
+        """Sucht im CSV-Log die letzte 'Aufwaermphase abgeschlossen'-Meldung (laeuft im Executor)."""
+        try:
+            with open(self._log_path, encoding="utf-8") as fh:
+                lines = fh.readlines()
+        except OSError:
+            return None
+        for line in reversed(lines):
+            parts = line.rstrip("\n").split(";", 3)
+            if len(parts) < 3:
+                continue
+            title = parts[2].lower()
+            if any(k in title for k in WARMUP_DONE_KEYWORDS) and any(
+                k in title for k in ("aufwärm", "aufwaerm", "warmup", "warm-up")
+            ):
+                try:
+                    done = dt_util.as_utc(
+                        datetime.strptime(parts[0], "%Y-%m-%d %H:%M:%S").replace(
+                            tzinfo=dt_util.get_default_time_zone()
+                        )
+                    )
+                except ValueError:
+                    continue
+                return done.timestamp() - WARMUP_MINUTES * 60
+        return None
 
     # ----- Datenabruf -----
 
@@ -212,15 +249,32 @@ class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 "/api/v1/treatments.json",
                 {"find[eventType][$regex]": "^Sensor", "count": 1},
             )
-            if now - self._stats_ts > STATS_INTERVAL_SECONDS:
-                self._stats = await self._fetch_stats(now)
-                self._stats_ts = now
         except NightscoutAuthError as err:
             raise UpdateFailed(f"Nightscout lehnt Zugangsdaten ab: {err}") from err
         except NightscoutConnectionError as err:
             raise UpdateFailed(f"Nightscout nicht erreichbar: {err}") from err
 
+        # Statistik (90 Tage) nicht blockierend laden: der erste Wert kommt sofort
+        if now - self._stats_ts > STATS_INTERVAL_SECONDS and not self._stats_loading:
+            self._stats_loading = True
+            self.hass.async_create_task(self._refresh_stats(now))
+
+        # Sensorstart aus dem CSV-Log (laeuft im Executor, blockiert nicht)
+        log_start = None
+        if self._log_enabled:
+            log_start = await self.hass.async_add_executor_job(self._read_sensor_start_from_log)
+        self._log_sensor_start = log_start
+
         return self._build_data(sgv, devs, treats, now)
+
+    async def _refresh_stats(self, now: float) -> None:
+        try:
+            self._stats = await self._fetch_stats(now)
+            self._stats_ts = now
+        except (NightscoutAuthError, NightscoutConnectionError) as err:
+            _LOGGER.debug("Statistik konnte nicht geladen werden: %s", err)
+        finally:
+            self._stats_loading = False
 
     # ----- Berechnung -----
 
@@ -249,13 +303,15 @@ class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             latest = sgv[0]
             value = _num(latest.get("sgv"))
             data["sgv"] = value
-            data["direction"] = latest.get("direction")
+            direction = latest.get("direction")
+            data["direction"] = TREND_DE.get(direction, direction)
             date_ms = latest.get("date")
             if date_ms:
                 data["last_measurement"] = dt_util.utc_from_timestamp(date_ms / 1000)
-                data["age_min"] = round(max(0.0, (now_ms - date_ms) / 60000), 1)
+                age_sec = max(0, int((now_ms - date_ms) / 1000))
+                data["age_text"] = f"{age_sec // 60} min {age_sec % 60:02d} s"
             if value is not None:
-                data["zone"] = _zone(value, very_low, low, high, very_high)
+                data["zone"] = ZONE_DE.get(_zone(value, very_low, low, high, very_high))
                 if len(sgv) > 1:
                     previous = _num(sgv[1].get("sgv"))
                     if previous is not None:
@@ -295,20 +351,29 @@ class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             data["pred_30"] = _num(values[6]) if len(values) > 6 else None
             data["battery"] = _num(dev.get("uploaderBattery"))
 
-        # Sensor: neueste Quelle aus Nightscout-Treatment oder Benachrichtigung
+        # Sensor: neueste Quelle aus Nightscout-Treatment, Benachrichtigung oder CSV-Log
         ns_start = None
         if treats and treats[0].get("created_at"):
             ns_start = dt_util.parse_datetime(treats[0]["created_at"])
         notify_start = (
             dt_util.utc_from_timestamp(self._notify_start) if self._notify_start else None
         )
-        candidates = [c for c in (ns_start, notify_start) if c is not None]
+        log_start = (
+            dt_util.utc_from_timestamp(self._log_sensor_start)
+            if self._log_sensor_start
+            else None
+        )
+        candidates = [c for c in (ns_start, notify_start, log_start) if c is not None]
         if candidates:
             start = dt_util.as_utc(max(candidates))
             end = start + timedelta(days=SENSOR_DAYS)
             data["sensor_start"] = start
             data["sensor_end"] = end
-            data["sensor_grace_end"] = end + timedelta(hours=GRACE_HOURS)
-            data["sensor_day"] = (dt_util.utcnow() - start).days + 1
+            grace_end = end + timedelta(hours=GRACE_HOURS)
+            data["sensor_grace_end"] = grace_end
+            remaining = int((grace_end - dt_util.utcnow()).total_seconds())
+            data["grace_countdown"] = (
+                f"{max(0, remaining) // 3600} h {max(0, remaining) % 3600 // 60:02d} min"
+            )
 
         return data

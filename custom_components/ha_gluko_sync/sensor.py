@@ -18,7 +18,6 @@ from .const import DOMAIN
 from .coordinator import GlukoSyncCoordinator
 
 MG_DL = "mg/dL"
-ZONE_OPTIONS = ["very_low", "low", "in_range", "high", "very_high"]
 DIAG = EntityCategory.DIAGNOSTIC
 MEAS = SensorStateClass.MEASUREMENT
 
@@ -27,8 +26,8 @@ SENSORS: tuple[SensorEntityDescription, ...] = (
     SensorEntityDescription(key="sgv", name="Glukose", native_unit_of_measurement=MG_DL, state_class=MEAS, icon="mdi:diabetes"),
     SensorEntityDescription(key="direction", name="Glukose Trend", icon="mdi:trending-up"),
     SensorEntityDescription(key="delta", name="Glukose Änderung +/-", native_unit_of_measurement=MG_DL, state_class=MEAS, icon="mdi:swap-vertical"),
-    SensorEntityDescription(key="zone", name="Zone", device_class=SensorDeviceClass.ENUM, options=ZONE_OPTIONS, icon="mdi:target"),
-    SensorEntityDescription(key="age_min", name="Dauer seit letzter Messung", native_unit_of_measurement="min", state_class=MEAS, icon="mdi:clock-outline"),
+    SensorEntityDescription(key="zone", name="Zone", icon="mdi:target"),
+    SensorEntityDescription(key="age_text", name="Letzte Messung vor", icon="mdi:clock-outline"),
     SensorEntityDescription(key="last_measurement", name="Letzte Messung", device_class=SensorDeviceClass.TIMESTAMP),
     SensorEntityDescription(key="tir_today", name="Zeit im Zielbereich heute", native_unit_of_measurement="%", state_class=MEAS, icon="mdi:bullseye-arrow"),
     SensorEntityDescription(key="gmi", name="Relative GMI", native_unit_of_measurement="%", state_class=MEAS, icon="mdi:percent"),
@@ -43,9 +42,8 @@ SENSORS: tuple[SensorEntityDescription, ...] = (
     SensorEntityDescription(key="battery", name="Uploader Akku", native_unit_of_measurement="%", device_class=SensorDeviceClass.BATTERY, state_class=MEAS),
     # Dexcom-G7-Sensor
     SensorEntityDescription(key="sensor_start", name="Sensor Start", device_class=SensorDeviceClass.TIMESTAMP, icon="mdi:play-circle-outline"),
-    SensorEntityDescription(key="sensor_grace_end", name="Sensor 12-stündige Karenzzeit Ende", device_class=SensorDeviceClass.TIMESTAMP, icon="mdi:timer-sand"),
     SensorEntityDescription(key="sensor_end", name="Sensor Ende", device_class=SensorDeviceClass.TIMESTAMP, icon="mdi:stop-circle-outline"),
-    SensorEntityDescription(key="sensor_day", name="Sensortag", native_unit_of_measurement="d", state_class=MEAS, icon="mdi:calendar-today"),
+    SensorEntityDescription(key="grace_countdown", name="Sensor 12-stündige Karenzzeit Countdown", icon="mdi:timer-sand"),
     # Diagnose: Grenzwerte
     SensorEntityDescription(key="thr_very_high", name="Grenze sehr hoch", native_unit_of_measurement=MG_DL, entity_category=DIAG, icon="mdi:arrow-up-bold"),
     SensorEntityDescription(key="thr_high", name="Grenze hoch", native_unit_of_measurement=MG_DL, entity_category=DIAG, icon="mdi:arrow-up"),
