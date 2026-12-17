@@ -1,16 +1,19 @@
 ## Nightscout-LXC mit MQTT
 
 ### 1. LXC-Container auf Proxmox erstellen
+
 ```bash
 bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/nightscout.sh)"
 ```
 
 ### 2. Abhängigkeiten im LXC installieren
+
 ```bash
 apt update && apt install -y python3-requests python3-paho-mqtt
 ```
 
 ### 3. Nightscout-Konfiguration anpassen
+
 Bearbeite die Konfigurationsdatei mit `nano /opt/nightscout/my.env`:
 
 ```ini
@@ -37,12 +40,14 @@ LANGUAGE=de
 ```
 
 ### 4. Access Token in Nightscout erstellen
+
 - Öffne dein Nightscout-Webinterface und gehe oben rechts ins Menü auf **Admin Tools**.
 - Klicke unter **Subjects** auf **Add New Subject**.
 - Vergib einen Namen (z. B. `mqtt-reader`) und wähle die Rolle `readable`.
 - Speichere und kopiere den generierten Access Token (z. B. `mqtt-reader-1234567890abcdef`).
 
 ### 5. MQTT-Bridge-Skript anlegen
+
 Erstelle das Skript unter `nano /opt/ns_to_mqtt.py`:
 
 ```python
@@ -164,7 +169,9 @@ while True:
 ```
 
 ### 6. Systemd-Service einrichten
+
 1. Service-Datei anlegen mit `nano /etc/systemd/system/ns-mqtt.service`:
+
 ```ini
 [Unit]
 Description=Nightscout to Home Assistant MQTT Bridge
@@ -179,16 +186,9 @@ RestartSec=10
 WantedBy=multi-user.target
 ```
 
-2. Dienst aktivieren und starten:
+1. Dienst aktivieren und starten:
+
 ```bash
 systemctl daemon-reload
 systemctl enable --now ns-mqtt.service
 ```
-• Öffne dein Nightscout-Webinterface und gehe oben rechts ins Menü auf Admin Tools.
-
-• Klicke unter Subjects auf Add New Subject.
-
-• Vergib einen Namen (z. B. mqtt-reader) und wähle die Rolle readable.
-
-• Speichere und kopiere den generierten Access Token (sieht z. B. so aus: mqtt-reader-1234567890abcdef).
-

@@ -15,18 +15,16 @@ Home-Assistant-Integration, die Glukosedaten aus einer Nightscout-Instanz liest 
 ## Funktionen
 
 - Aktueller Glukosewert, Trend, Änderung +/- und Zone (sehr niedrig bis sehr hoch)
-- Dauer seit letzter Messung
+- Letzte Messung vor (Minuten und Sekunden, aktualisiert alle 5 Sekunden)
 - Zeit im Zielbereich heute, Relative GMI, Mittelwerte 30/60/90 Tage
-- Vorhersage in 15 und 30 Minuten (nur mit Loop, `predicted`-Daten)
-- IOB, COB, Akkustand des Uploaders
-- Sensorstart, 12-stündige Karenzzeit, Sensorende, Sensortag
+- Optional: IOB, COB und Uploader-Akku (beim Einrichten wählbar)
+- Sensorstart, Sensor Ende (verbleibende Tage) und Countdown der 12-stündigen Karenzzeit
 - Grenzwerte als Diagnose-Entitäten
+- Dashboard-Karten: siehe [docs/dashboard.md](docs/dashboard.md)
 
 ## Voraussetzung
-## Nightscout-LXC mit MQTT 
-[Anleitung](./nightscout-lxc-mqtt.md)
 
-
+Nightscout-LXC mit MQTT: [Anleitung](./nightscout-lxc-mqtt.md)
 
 ## Installation über HACS
 
