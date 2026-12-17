@@ -1,6 +1,7 @@
 <p align="center">
   <img src="assets/logo.svg" alt="ha-gluko-sync" height="58">
 </p>
+
 # ha-gluko-sync
 
 Home-Assistant-Integration, die Glukosedaten aus einer Nightscout-Instanz liest und als Sensoren bereitstellt. Ausgelegt für Dexcom G7 mit Loop.
