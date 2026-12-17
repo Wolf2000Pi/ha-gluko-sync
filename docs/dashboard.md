@@ -6,7 +6,7 @@ Diese Karten zeigen Glukosewert, Verlauf, Sensorstatus und Statistik. IOB, COB u
 
 | Glukoseverlauf | Sensorstatus | Statistik |
 |---|---|---|
-| ![Glukoseverlauf](/images/glukose.png) | ![Sensorstatus](/images/sensor.png) | ![Statistik](/images/statistik.png) |
+| ![Glukoseverlauf](/docs/images/glukose.png) | ![Sensorstatus](/docs/images/sensor.png) | ![Statistik](/docs/images/statistik.png) |
 
 Gesamtansicht als vertical-stack:
 
