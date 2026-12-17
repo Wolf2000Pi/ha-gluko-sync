@@ -110,7 +110,7 @@ Hinweis: `~` in YAML bedeutet "leer" (null). Mit `~70` und `~250` wären die Gre
 type: entities
 title: Dexcom G7 Sensor
 entities:
-  - entity: sensor.ha_gluko_sync_letzte_messung_vor
+  - entity: sensor.ha_gluko_sync_letzte_messung
     name: Letzte Messung
   - entity: sensor.ha_gluko_sync_sensor_start
     name: Sensor Start
@@ -216,7 +216,7 @@ cards:
     upper_bound: 360
   - type: entities
     entities:
-      - entity: sensor.ha_gluko_sync_letzte_messung_vor
+      - entity: sensor.ha_gluko_sync_letzte_messung
         name: Letzte Messung
       - entity: sensor.ha_gluko_sync_sensor_start
         name: Sensor Start
