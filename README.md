@@ -1,60 +1,64 @@
 # ha-gluko-sync
 
-Home-Assistant-Integration, die Glukosedaten aus einer Nightscout-Instanz liest und als Sensoren bereitstellt. Ausgelegt für Dexcom G7 mit Loop.
+Home Assistant integration that reads glucose data from a Nightscout instance and exposes it as sensors. Built for Dexcom G7 with Loop.
 
-## Funktionen
+Deutsche Version: [README.de.md](README.de.md)
 
-- Aktueller Glukosewert, Trend, Änderung +/- und Zone (sehr niedrig bis sehr hoch)
-- Dauer seit letzter Messung
-- Zeit im Zielbereich heute, Relative GMI, Mittelwerte 30/60/90 Tage
-- Vorhersage in 15 und 30 Minuten (nur mit Loop, `predicted`-Daten)
-- IOB, COB, Akkustand des Uploaders
-- Sensorstart, 12-stündige Karenzzeit, Sensorende, Sensortag
-- Grenzwerte als Diagnose-Entitäten
+## Features
 
-## Voraussetzung
-## Nightscout-LXC mit MQTT 
-[Anleitung](./nightscout-lxc-mqtt.md)
+- Current glucose value, trend, change (+/-) and zone (very low to very high)
+- Time since last measurement, updated every 5 seconds
+- Time in range today, relative GMI, averages over 30/60/90 days
+- Insulin on board (IOB), carbs on board (COB) and uploader battery (optional, selectable during setup)
+- Sensor start, end, and 12-hour grace period countdown
+- Thresholds as diagnostic entities
+- Sensor start detected from the Dexcom G7 notification log (CSV)
+- Dashboard cards: see [docs/dashboard.md](docs/dashboard.md)
 
+## Requirements
 
+- A running Nightscout instance. Setup guide for an LXC container with MQTT: [nightscout-lxc-mqtt.md](nightscout-lxc-mqtt.md)
+- Home Assistant 2025.1 or newer
+- For the dashboard: [mini-graph-card](https://github.com/kalkih/mini-graph-card) (via HACS)
 
-## Installation über HACS
+## Installation via HACS
 
-1. HACS öffnen, dann **Integrationen > ⋮ > Benutzerdefinierte Repositories**.
-2. URL `https://github.com/Wolf2000Pi/ha-gluko-sync` eintragen, Kategorie **Integration**.
-3. ha-gluko-sync installieren und Home Assistant neu starten.
+1. Open HACS, then **Integrations > ⋮ > Custom repositories**.
+2. Add `https://github.com/Wolf2000Pi/ha-gluko-sync` with category **Integration**.
+3. Install ha-gluko-sync and restart Home Assistant.
 
-Manuell: Ordner `custom_components/ha_gluko_sync` nach `config/custom_components/` kopieren.
+Manual: copy `custom_components/ha_gluko_sync` into `config/custom_components/`.
 
-## Einrichtung
+## Setup
 
-1. **Einstellungen > Geräte & Dienste > Integration hinzufügen > ha-gluko-sync**
-2. Nightscout-URL eingeben, z. B. `http://192.168.178.110:1337`.
-3. Optional: API-Secret oder Subject-Token (Format `name-hash`, z. B. `mqtt-reader-1234abcd`). Das Token erzeugst du unter Nightscout **Admin Tools > Subjects** mit der Rolle `readable`.
-4. Optional: Benachrichtigungssensor der Companion-App (`sensor.<handy>_last_notification`) für die Sensorstart-Erkennung.
-5. Grenzwerte in mg/dL anpassen. Standard: 54 / 70 / 180 / 250.
+1. **Settings > Devices & services > Add integration > ha-gluko-sync**
+2. Enter your Nightscout URL, e.g. `http://192.168.178.110:1337`.
+3. Optional: API secret or subject token (format `name-hash`, e.g. `mqtt-reader-1234abcd`). Create the token under Nightscout **Admin Tools > Subjects** with role `readable`.
+4. Select the optional Loop sensors (IOB, COB, uploader battery).
+5. Optional: select the notification sensor of the Home Assistant Companion App (`sensor.<phone>_last_notification`) for sensor start detection and CSV logging.
+6. Set the thresholds in mg/dL. Defaults: 54 / 70 / 180 / 250.
 
-## Sensorstart-Erkennung
+## Sensor start detection
 
-Der Sensorstart wird aus zwei Quellen ermittelt. Es gilt der jeweils neuere Zeitpunkt:
+The sensor start is taken from the most recent of these sources:
 
-- Nightscout-Treatment vom Typ `Sensor Change`
-- Android-Benachrichtigung der Dexcom-G7-App über die Companion-App. Erkannt werden Meldungen mit *Aufwärm*, *Warmup* oder *gestartet*. Bei *abgeschlossen* wird der Start 30 Minuten zurückgerechnet.
+- Nightscout treatment of type `Sensor Change`
+- Dexcom G7 notifications forwarded by the Companion App. The message "Aufwärmphase abgeschlossen" (warm-up complete) sets the start 30 minutes earlier.
+- The CSV log written by the integration (option *Log Dexcom notifications to CSV*).
 
-Die Companion-App muss dafür unter *Einstellungen > Companion-App > Sensoren verwalten* den Sensor *Letzte Benachrichtigung* aktiviert haben, und `com.dexcom.g7` muss in der Zulassungsliste stehen.
+The Companion App must have the sensor *Last Notification* enabled under *Settings > Companion app > Manage sensors*, and `com.dexcom.g7` must be on the allow list.
 
-Laufzeit: 10 Tage plus 12 Stunden Karenzzeit.
+Sensor lifetime: 10 days plus a 12-hour grace period.
 
-## Hinweise
+## Notes
 
-- Vorhersagen (`pred_15`, `pred_30`) stehen nur zur Verfügung, wenn Loop `predicted`-Werte hochlädt. Die Indizes gehen von 5-Minuten-Schritten aus und sind noch nicht gegen echte Daten geprüft.
-- Die Integration liest nur. Es werden keine Daten nach Nightscout geschrieben.
-- Keine medizinische Anwendung. Entscheidungen über Insulin immer anhand offizieller Geräte und ärztlicher Anweisung treffen.
+- The integration is read-only. It does not write data to Nightscout.
+- Not a medical device. Make insulin decisions only with your approved device and your doctor's guidance.
 
-## Entwicklung
+## Development
 
-Die Workflows `hassfest` und `validate` (HACS) laufen bei jedem Push und Pull Request.
+The `hassfest` and `validate` (HACS) workflows run on every push and pull request.
 
-## Lizenz
+## License
 
-Siehe [LICENSE](LICENSE).
+See [LICENSE](LICENSE).
