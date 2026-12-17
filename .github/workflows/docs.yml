@@ -1,0 +1,41 @@
+name: Docs
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  markdown-links:
+    name: Check Markdown links and images
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check links in README and docs
+        uses: lycheeverse/lychee-action@v2
+        with:
+          args: --no-progress --exclude-path .git "README.md" "README.de.md" "docs/**/*.md" "nightscout-lxc-mqtt.md"
+          fail: true
+          failIfEmpty: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  markdownlint:
+    name: Lint Markdown
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DavidAnson/markdownlint-cli2-action@v19
+        with:
+          globs: |
+            README.md
+            README.de.md
+            docs/**/*.md
+            nightscout-lxc-mqtt.md
+          config: |
+            {
+              "default": true,
+              "MD013": false,
+              "MD033": false,
+              "MD041": false
+            }
