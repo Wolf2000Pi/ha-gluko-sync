@@ -4,6 +4,10 @@ Home-Assistant-Integration, die Glukosedaten aus einer Nightscout-Instanz liest 
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Wolf2000PI&repository=ha-gluko-sync&category=integration)
 
+[![GitHub Release](https://img.shields.io/github/v/release/Wolf2000Pi/ha-gluko-sync)](https://github.com/Wolf2000Pi/ha-gluko-sync/releases)
+[![GitHub Pre-Release](https://img.shields.io/github/v/release/Wolf2000Pi/Ha-Homymiles-Battery?include_prereleases&label=pre-release)](https://github.com/Wolf2000Pi/ha-gluko-sync/releases)
+[![HACS Custom](https://img.shields.io/badge/HACS-Custom-41BDF5.svg)](https://github.com/hacs/integration)
+[![Downloads](https://img.shields.io/github/downloads/Wolf2000Pi/ha-gluko-sync/total)](https://github.com/Wolf2000Pi/ha-gluko-sync/releases)
 
 ## Funktionen
 
