@@ -2,6 +2,9 @@
 
 Home-Assistant-Integration, die Glukosedaten aus einer Nightscout-Instanz liest und als Sensoren bereitstellt. Ausgelegt für Dexcom G7 mit Loop.
 
+[![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=Wolf2000PI&repository=ha-gluko-sync&category=integration)
+
+
 ## Funktionen
 
 - Aktueller Glukosewert, Trend, Änderung +/- und Zone (sehr niedrig bis sehr hoch)
