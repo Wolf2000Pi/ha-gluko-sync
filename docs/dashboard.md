@@ -35,31 +35,31 @@ type: custom:mini-graph-card
 animate: true
 entities:
   - entity: sensor.ha_gluko_sync_glukose
-    name: Dexcom G7 Wolfgang
+    name: Dexcom G7
   - entity: sensor.ha_gluko_sync_glukose_trend
     show_graph: false
     show_state: true
 state_map:
-  - value: "Stark steigend"
+  - value: Stark steigend
     label: ⇈
-  - value: "Steigend"
+  - value: Steigend
     label: ↑
-  - value: "Leicht steigend"
+  - value: Leicht steigend
     label: ⬈
-  - value: "Gleichbleibend"
+  - value: Gleichbleibend
     label: →
-  - value: "Leicht fallend"
+  - value: Leicht fallend
     label: ⬊
-  - value: "Fallend"
+  - value: Fallend
     label: ↓
-  - value: "Stark fallend"
+  - value: Stark fallend
     label: ⇊
-  - value: "Kein Trend"
-    label: "-"
-  - value: "Nicht berechenbar"
-    label: "?"
-  - value: "Änderung zu schnell"
-    label: "!"
+  - value: Kein Trend
+    label: '-'
+  - value: Nicht berechenbar
+    label: '?'
+  - value: Änderung zu schnell
+    label: '!'
 smoothing: true
 hours_to_show: 24
 line_width: 3
@@ -88,8 +88,8 @@ color_thresholds:
 color_thresholds_transition: hard
 decimals: 0
 icon: mdi:diabetes
-lower_bound: 70
-upper_bound: 250
+lower_bound: 27
+upper_bound: 360
 ```
 
 Hinweis: In deiner ursprünglichen Karte stand `~70` und `~250`. Das `~` bedeutet in YAML "leer" und hätte die Grenzen nicht gesetzt. Deshalb sind hier die Zahlen ohne `~` eingetragen.
@@ -101,7 +101,7 @@ type: entities
 title: Dexcom G7 Sensor
 entities:
   - entity: sensor.ha_gluko_sync_letzte_messung
-    name: Letzte Messung vor
+    name: 'Letzte Messung '
   - entity: sensor.ha_gluko_sync_sensor_start
     name: Sensor Start
   - entity: sensor.ha_gluko_sync_sensor_ende_verbleibend
@@ -117,6 +117,7 @@ entities:
 ```yaml
 type: glance
 title: Statistik
+columns: 3
 show_state: true
 entities:
   - entity: sensor.ha_gluko_sync_zone
@@ -135,16 +136,18 @@ entities:
 
 ## Alle drei Karten zusammen
 
-Als eine Karte im Dashboard (Bearbeiten > Karte hinzufügen > Manuell):
+Als eine Karte im Dashboard:
 
 ```yaml
 type: vertical-stack
 cards:
   - type: custom:mini-graph-card
     animate: true
+    height: 110
+    font_size: 115
     entities:
       - entity: sensor.ha_gluko_sync_glukose
-        name: Dexcom G7 Wolfgang
+        name: Dexcom G7
       - entity: sensor.ha_gluko_sync_glukose_trend
         show_graph: false
         show_state: true
@@ -171,7 +174,7 @@ cards:
         label: '!'
     smoothing: true
     hours_to_show: 24
-    line_width: 3
+    line_width: 4
     points_per_hour: 12
     hour24: true
     show:
@@ -197,20 +200,20 @@ cards:
     color_thresholds_transition: hard
     decimals: 0
     icon: mdi:diabetes
-    lower_bound: 70
-    upper_bound: 250
+    lower_bound: 27
+    upper_bound: 360
   - type: entities
     entities:
       - entity: sensor.ha_gluko_sync_letzte_messung
-        name: Letzte Messung vor
+        name: 'Letzte Messung '
       - entity: sensor.ha_gluko_sync_sensor_start
         name: Sensor Start
       - entity: sensor.ha_gluko_sync_sensor_ende_verbleibend
-        name: Sensor Ende (verbleibend)
+        name: Sensor Ende in
       - entity: sensor.ha_gluko_sync_sensor_12_stundige_karenzzeit_countdown
         name: Karenzzeit Countdown
   - type: glance
-    title: Statistik
+    columns: 3
     show_state: true
     entities:
       - entity: sensor.ha_gluko_sync_zone
