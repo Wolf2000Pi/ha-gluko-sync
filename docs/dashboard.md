@@ -10,7 +10,7 @@ Diese Karten zeigen Glukosewert, Verlauf, Sensorstatus und Statistik. IOB, COB u
 
 Gesamtansicht als vertical-stack:
 
-![Gesamtansicht](images/gesamt.png)
+![Gesamtansicht](docs/images/gesamt.PNG)
 
 ## Voraussetzungen
 
