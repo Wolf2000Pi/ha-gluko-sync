@@ -1,3 +1,6 @@
+<p align="center">
+  <img src="assets/logo.svg" alt="ha-gluko-sync" height="58">
+</p>
 # ha-gluko-sync
 
 Home Assistant integration that reads glucose data from a Nightscout instance and exposes it as sensors. Built for Dexcom G7 with Loop.
