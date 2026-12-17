@@ -26,7 +26,7 @@ Die Entity-IDs ergeben sich aus den Sensornamen. Prüfe sie unter *Einstellungen
 | Glukose | `sensor.ha_gluko_sync_glukose` |
 | Glukose Trend | `sensor.ha_gluko_sync_glukose_trend` |
 | Zone | `sensor.ha_gluko_sync_zone` |
-| Letzte Messung vor | `sensor.ha_gluko_sync_letzte_messung_vor` |
+| Letzte Messung | `sensor.ha_gluko_sync_letzte_messung` |
 | Zeit im Zielbereich heute | `sensor.ha_gluko_sync_zeit_im_zielbereich_heute` |
 | Relative GMI | `sensor.ha_gluko_sync_relative_gmi` |
 | Zucker 30 Tage | `sensor.ha_gluko_sync_zucker_30_tage` |
@@ -110,7 +110,7 @@ Hinweis: `~` in YAML bedeutet "leer" (null). Mit `~70` und `~250` wären die Gre
 type: entities
 title: Dexcom G7 Sensor
 entities:
-  - entity: sensor.ha_gluko_sync_letzte_messung_vor
+  - entity: sensor.ha_gluko_sync_letzte_messung
     name: Letzte Messung
   - entity: sensor.ha_gluko_sync_sensor_start
     name: Sensor Start
@@ -216,7 +216,7 @@ cards:
     upper_bound: 360
   - type: entities
     entities:
-      - entity: sensor.ha_gluko_sync_letzte_messung_vor
+      - entity: sensor.ha_gluko_sync_letzte_messung
         name: Letzte Messung
       - entity: sensor.ha_gluko_sync_sensor_start
         name: Sensor Start
