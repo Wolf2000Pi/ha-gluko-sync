@@ -227,6 +227,8 @@ class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             "/api/v1/entries/sgv.json",
             {"find[date][$gte]": since_ms, "count": 30000},
         )
+        if not isinstance(entries, list):
+            raise NightscoutConnectionError("unerwartete Antwort von Nightscout")
         return [
             (int(e["date"]), float(e["sgv"]))
             for e in entries
@@ -358,7 +360,7 @@ class GlukoSyncCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         candidates = [c for c in (ns_start, notify_start, log_start) if c is not None]
         if candidates:
-            start = dt_util.as_utc(max(candidates))
+            start = max(dt_util.as_utc(c) for c in candidates)
             end = start + timedelta(days=SENSOR_DAYS)
             data["sensor_start"] = start
             data["sensor_end"] = end

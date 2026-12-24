@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import re
 from typing import Any
 
 from aiohttp import ClientError, ClientSession, ClientTimeout
@@ -19,12 +20,12 @@ class NightscoutConnectionError(Exception):
 def _auth_parts(auth: str) -> tuple[dict[str, str], dict[str, str]]:
     """Liefert Header und Query-Parameter fuer die Authentifizierung.
 
-    Werte mit "-" gelten als Subject-Token (z. B. mqtt-reader-1234abcd),
-    alles andere als API_SECRET (wird als SHA1-Hash im Header gesendet).
+    Subject-Token haben das Format name-hash (z. B. mqtt-reader-1234abcd),
+    alles andere gilt als API_SECRET (wird als SHA1-Hash im Header gesendet).
     """
     if not auth:
         return {}, {}
-    if "-" in auth:
+    if re.fullmatch(r"[A-Za-z0-9_.-]+-[0-9a-fA-F]{8,}", auth):
         return {}, {"token": auth}
     return {"API-SECRET": hashlib.sha1(auth.encode()).hexdigest()}, {}
 
