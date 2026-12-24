@@ -1,0 +1,23 @@
+name: Release asset
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build zip
+        run: |
+          cd custom_components/ha_gluko_sync
+          zip -r "$GITHUB_WORKSPACE/ha_gluko_sync.zip" . -x "*__pycache__*"
+      - name: Attach to release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" ha_gluko_sync.zip --clobber
