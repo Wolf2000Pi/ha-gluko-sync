@@ -11,7 +11,7 @@ from homeassistant.components.sensor import (
 )
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.event import async_track_time_interval
@@ -115,6 +115,7 @@ class GlukoSyncSensor(CoordinatorEntity[GlukoSyncCoordinator], SensorEntity):
                 async_track_time_interval(self.hass, self._tick, LIVE_INTERVAL)
             )
 
+    @callback
     def _tick(self, _now) -> None:
         self.async_write_ha_state()
 
