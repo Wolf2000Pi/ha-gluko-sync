@@ -49,27 +49,27 @@ entities:
   - entity: sensor.ha_gluko_sync_glukose_trend
     show_graph: false
     show_state: true
-state_map:
-  - value: Stark steigend
-    label: ⇈
-  - value: Steigend
-    label: ↑
-  - value: Leicht steigend
-    label: ⬈
-  - value: Gleichbleibend
-    label: →
-  - value: Leicht fallend
-    label: ⬊
-  - value: Fallend
-    label: ↓
-  - value: Stark fallend
-    label: ⇊
-  - value: Kein Trend
-    label: '-'
-  - value: Nicht berechenbar
-    label: '?'
-  - value: Änderung zu schnell
-    label: '!'
+    state_map:
+      - value: Stark steigend
+        label: ⇈
+      - value: Steigend
+        label: ↑
+      - value: Leicht steigend
+        label: ⬈
+      - value: Gleichbleibend
+        label: →
+      - value: Leicht fallend
+        label: ⬊
+      - value: Fallend
+        label: ↓
+      - value: Stark fallend
+        label: ⇊
+      - value: Kein Trend
+        label: '-'
+      - value: Nicht berechenbar
+        label: '?'
+      - value: Änderung zu schnell
+        label: '!'
 smoothing: true
 hours_to_show: 24
 line_width: 3
@@ -163,27 +163,27 @@ cards:
       - entity: sensor.ha_gluko_sync_glukose_trend
         show_graph: false
         show_state: true
-    state_map:
-      - value: Stark steigend
-        label: ⇈
-      - value: Steigend
-        label: ↑
-      - value: Leicht steigend
-        label: ⬈
-      - value: Gleichbleibend
-        label: →
-      - value: Leicht fallend
-        label: ⬊
-      - value: Fallend
-        label: ↓
-      - value: Stark fallend
-        label: ⇊
-      - value: Kein Trend
-        label: '-'
-      - value: Nicht berechenbar
-        label: '?'
-      - value: Änderung zu schnell
-        label: '!'
+        state_map:
+          - value: Stark steigend
+            label: ⇈
+          - value: Steigend
+            label: ↑
+          - value: Leicht steigend
+            label: ⬈
+          - value: Gleichbleibend
+            label: →
+          - value: Leicht fallend
+            label: ⬊
+          - value: Fallend
+            label: ↓
+          - value: Stark fallend
+            label: ⇊
+          - value: Kein Trend
+            label: '-'
+          - value: Nicht berechenbar
+            label: '?'
+          - value: Änderung zu schnell
+            label: '!'
     smoothing: true
     hours_to_show: 24
     line_width: 4
